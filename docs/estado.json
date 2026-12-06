@@ -1,13 +1,19 @@
 {
- "gerado": "2026-12-06T00:09-03:00",
+ "gerado": "2026-12-06T00:26-03:00",
  "fontes": [
   {
-   "id": "caixa",
-   "nome": "Caixa (CE)",
-   "ok": false,
-   "qtd": 0,
-   "erro": "Cabeçalho da lista Caixa não encontrado (layout mudou ou bloqueio).",
-   "quando": "2026-12-06T00:09-03:00"
+   "id": "zuk",
+   "nome": "Portal Zuk",
+   "ok": true,
+   "qtd": 4,
+   "quando": "2026-12-06T00:26-03:00"
+  },
+  {
+   "id": "mega",
+   "nome": "Mega Leilões",
+   "ok": true,
+   "qtd": 17,
+   "quando": "2026-12-06T00:26-03:00"
   }
  ]
 }
