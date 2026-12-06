@@ -1,0 +1,48 @@
+name: Coleta de leilões
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # a cada 4 horas (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coleta
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restaurar cache de detalhes
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: coleta-${{ github.run_id }}
+          restore-keys: coleta-
+
+      - name: Coletar
+        env:
+          SENHA_SITE: ${{ secrets.SENHA_SITE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m coletor.main
+
+      - name: Publicar
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add docs/dados.enc docs/estado.json
+          git diff --cached --quiet || git commit -m "Coleta $(TZ=America/Fortaleza date '+%d/%m %H:%M')"
+          git push

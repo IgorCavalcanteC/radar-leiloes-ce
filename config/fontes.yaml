@@ -1,0 +1,23 @@
+# Fontes monitoradas pelo robô.
+# Para incluir um leiloeiro: copie um bloco, informe a URL da página que LISTA os imóveis
+# (filtrada para o Ceará quando o site permitir) e deixe ativo: true.
+# {pagina} na URL é trocado por 1, 2, 3... até "paginas".
+# regex_lote (opcional): padrão que identifica links de lote no site; sem ele o robô usa heurística.
+
+caixa:
+  ativo: true
+  ufs: [CE]
+  max_detalhes_por_rodada: 150   # páginas de detalhe novas por rodada (as já lidas ficam em cache 3 dias)
+
+leiloeiros:
+  # Judiciais (TJCE, TRF5, TRT7) acontecem nos sites dos leiloeiros credenciados.
+  # Listas oficiais de credenciados: TJCE (www.tjce.jus.br/leiloes) e TRT7 (trt7.jus.br, "leiloeiros credenciados").
+  - id: exemplo-leiloeiro
+    nome: "Leiloeiro exemplo (JUCEC 000)"
+    ativo: false
+    modalidade_padrao: "Judicial – 1ª praça"
+    listagens:
+      - "https://www.SITE-DO-LEILOEIRO.com.br/imoveis?estado=CE&page={pagina}"
+    paginas: 3
+    max_lotes: 60
+    regex_lote: "/lote/\\d+"

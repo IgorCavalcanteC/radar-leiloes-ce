@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Radar de Leilões CE</title>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1417);--ink:light-dark(#141414,#e8eef0);--mute:light-dark(#5d5d5d,#9aa8ad);--line:light-dark(#e2e6e8,#22313a);--panel:light-dark(#f3f6f7,#141e23);--acc:#0a5f78;--acc2:light-dark(#0a5f78,#5cc3e0);--ok:light-dark(#11795a,#4fd1a1);--warn:light-dark(#b25c00,#ffb055)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.top{background:var(--acc);color:#fff}.top h1{font-size:clamp(30px,5vw,46px);font-weight:800}.top p{margin:6px 0 0;opacity:.9}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 8px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+#login form{width:min(380px,100%);display:grid;gap:12px;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--panel)}
+#login input[type=password]{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg)}
+.pri{min-height:48px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.err{color:var(--warn);font-size:14px;min-height:1.2em;margin:0}
+/* fontes */
+.src{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.chip[aria-pressed=false]{opacity:.45}.chip small{color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.w{background:var(--warn)}
+/* filtros */
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.flt label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.flt select,.flt input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.flt input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:40px;background:var(--bg);cursor:pointer}
+.chk input{accent-color:var(--acc);width:18px;height:18px;min-height:0}
+.full{grid-column:1/-1}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px}.kpi b{display:block;font:800 26px/1 "Sofia Sans Condensed",sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;background:var(--bg);cursor:pointer}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.card h3{font-size:21px}.meta{font-size:14px;color:var(--mute)}
+.pr{display:flex;justify-content:space-between;align-items:end;gap:8px}
+.pr b{font:800 26px/1 "Sofia Sans Condensed",sans-serif;white-space:nowrap}.pr s{color:var(--mute);font-size:13px;white-space:nowrap}
+.off{background:var(--acc);color:#fff;font-weight:600;font-size:14px;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc2)}
+.mk{font-size:14px;display:flex;justify-content:space-between;gap:8px;background:var(--panel);border-radius:8px;padding:6px 10px}
+.pos{color:var(--ok)}.neg{color:var(--warn)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{font-size:13px;border-radius:99px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+.pill.o{border-color:var(--warn);color:var(--warn)}.pill.d{border-color:var(--ok);color:var(--ok)}
+.foot{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;gap:8px}
+.urg{color:var(--acc2);font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+.more{display:block;margin:16px auto 0}
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dh{background:var(--acc);color:#fff;padding:18px 20px}.dh h2{font-size:26px}
+.db{padding:18px 20px;display:grid;gap:14px}
+.db table{width:100%;border-collapse:collapse;font-size:15px}.db td{border-bottom:1px solid var(--line);padding:7px 0;vertical-align:top}.db td:last-child{text-align:right;font-weight:500}
+.alert{background:var(--panel);border-left:4px solid var(--warn);padding:10px 12px;font-size:14px;border-radius:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts a,.acts button{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:inherit;background:var(--bg);cursor:pointer;padding:0 12px}
+.acts .p{background:var(--acc);color:#fff;border-color:var(--acc)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form id="lf">
+    <h1 style="font-size:32px">Radar de Leilões CE</h1>
+    <input type="password" id="pw" placeholder="Senha" autocomplete="current-password" required>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="lembrar"> Manter conectado neste aparelho</label>
+    <button class="pri" type="submit" id="entrar">Entrar</button>
+    <p class="err" id="lerr"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="band top"><div class="wrap">
+  <h1>Radar de Leilões de Imóveis — Ceará</h1>
+  <p id="sub">Carregando…</p>
+</div></header>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+  <p class="lbl">Fontes — toque para incluir/excluir</p>
+  <div class="src" id="src"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <details id="fd"><summary class="btn" style="display:flex;align-items:center;margin-bottom:10px;width:max-content">Filtros</summary>
+  <form class="flt" id="f" onsubmit="return false">
+    <label class="full">Busca livre<input id="q" type="search" placeholder="bairro, endereço, nº do processo, leiloeiro…"></label>
+    <label>Cidade<select id="cid"><option value="">Todas</option></select></label>
+    <label>Tipo de imóvel<select id="tipo"><option value="">Todos</option></select></label>
+    <label>Modalidade<select id="mod"><option value="">Todas</option></select></label>
+    <label>Ocupação<select id="ocu"><option value="">Qualquer</option><option>Desocupado</option><option>Ocupado</option><option>Não informado</option></select></label>
+    <label>Lance mínimo até<select id="pmax"><option value="">Sem limite</option><option value="100000">R$ 100 mil</option><option value="200000">R$ 200 mil</option><option value="400000">R$ 400 mil</option><option value="800000">R$ 800 mil</option></select></label>
+    <label>Desconto mínimo: <b id="dv">0%</b><input id="desc" type="range" min="0" max="80" step="5" value="0"></label>
+    <label>Margem mínima vs. mercado<select id="mgmin"><option value="">Qualquer</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option></select></label>
+    <label>Encerra em até<select id="prazo"><option value="">Qualquer data</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></label>
+    <label>Ordenar<select id="ord"><option value="fim">Encerramento mais próximo</option><option value="desc">Maior desconto</option><option value="mg">Maior margem vs. mercado</option><option value="pmin">Menor lance</option><option value="pmax">Maior lance</option></select></label>
+    <div class="full"><p class="lbl">Forma de pagamento aceita</p><div class="chk" id="pag"></div></div>
+    <div class="full"><p class="lbl">Outros critérios</p><div class="chk">
+      <label><input type="checkbox" id="semDeb">Débitos anteriores por conta do vendedor</label>
+      <label><input type="checkbox" id="edt">Edital disponível</label>
+    </div></div>
+  </form>
+  </details>
+  <div class="bar"><div class="kpis" id="kpis"></div><div style="display:flex;gap:8px"><button class="btn" id="limpar" type="button">Limpar filtros</button><button class="btn" id="sair" type="button">Sair</button></div></div>
+  <div class="grid" id="list"></div>
+  <button class="btn more" id="mais" type="button" hidden>Mostrar mais</button>
+</div></section>
+</div>
+<dialog id="dlg"><div id="dc"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const url=u=>/^https?:\/\//i.test(u||'')?u:'';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+
+async function abrir(senha){
+  const env=await (await fetch('dados.enc?'+Date.now(),{cache:'no-store'})).json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.ct));
+  const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+let D=[],EST={fontes:[]},on=new Set(),lim=60;
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const dia=s=>{if(!s)return null;const [a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const dias=s=>{const d=dia(s);return d?Math.round((d-hoje)/864e5):null};
+
+async function entrar(senha,lembrar){
+  $('#entrar').disabled=true;$('#lerr').textContent='';
+  try{
+    const dados=await abrir(senha);
+    try{EST=await (await fetch('estado.json?'+Date.now(),{cache:'no-store'})).json()}catch{}
+    if(lembrar)store.set('radar_pw',senha);
+    D=dados.lotes;iniciar(dados.gerado);
+    $('#login').hidden=true;$('#app').hidden=false;
+  }catch(e){
+    store.del('radar_pw');
+    $('#lerr').textContent=e.name==='OperationError'?'Senha incorreta.':'Não consegui carregar os dados ('+e.message+').';
+  }finally{$('#entrar').disabled=false}
+}
+
+function iniciar(gerado){
+  const g=gerado?new Date(gerado):null;
+  $('#sub').textContent=`${D.length} lotes ativos · atualizado ${g?g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—'}`;
+  const ids=[...new Set(D.map(x=>x.fonte))];
+  const fontes=EST.fontes?.length?EST.fontes:ids.map(id=>({id,nome:id,ok:true}));
+  const vist=new Set();
+  const lista=fontes.filter(f=>!vist.has(f.id)&&vist.add(f.id));
+  on=new Set(lista.map(f=>f.id));
+  $('#src').innerHTML=lista.map(f=>{const q=fontes.filter(x=>x.id===f.id).reduce((s,x)=>s+(x.qtd||0),0);const t=f.quando?new Date(f.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+    return `<button type="button" class="chip" aria-pressed="true" data-id="${esc(f.id)}" title="${esc(f.erro||'')}"><span class="dot${f.ok?'':' w'}"></span>${esc(f.nome)} <small>${q} · ${t}${f.ok?'':' · falhou'}</small></button>`}).join('');
+  const opts=(el,a)=>{el.length=1;el.insertAdjacentHTML('beforeend',a.filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt')).map(v=>`<option>${esc(v)}</option>`).join(''))};
+  opts($('#cid'),[...new Set(D.map(x=>x.cidade))]);opts($('#tipo'),[...new Set(D.map(x=>x.tipo))]);opts($('#mod'),[...new Set(D.map(x=>x.modalidade))]);
+  $('#pag').innerHTML=[...new Set(D.flatMap(x=>x.pagamentos||[]))].map(p=>`<label><input type="checkbox" value="${esc(p)}">${esc(p)}</label>`).join('');
+  render();
+}
+
+function filtrar(){
+  const q=$('#q').value.trim().toLowerCase(),pags=[...document.querySelectorAll('#pag input:checked')].map(i=>i.value);
+  const v={cid:$('#cid').value,tipo:$('#tipo').value,mod:$('#mod').value,ocu:$('#ocu').value,pmax:+$('#pmax').value||1/0,desc:+$('#desc').value,prazo:+$('#prazo').value||null,mg:$('#mgmin').value};
+  $('#dv').textContent=v.desc+'%';
+  let L=D.filter(x=>on.has(x.fonte)&&(!v.cid||x.cidade===v.cid)&&(!v.tipo||x.tipo===v.tipo)&&(!v.mod||x.modalidade===v.mod)&&(!v.ocu||x.ocupacao===v.ocu)
+    &&(x.lance_min??0)<=v.pmax&&(!v.desc||(x.desconto??-1)>=v.desc)&&(!v.prazo||(dias(x.data_fim)??1e9)<=v.prazo)
+    &&(v.mg===''||(x.margem??-1e9)>=+v.mg)&&pags.every(p=>(x.pagamentos||[]).includes(p))
+    &&(!$('#semDeb').checked||x.debitos_vendedor===true)&&(!$('#edt').checked||url(x.edital_url))
+    &&(!q||[x.cidade,x.bairro,x.endereco,x.processo,x.leiloeiro,x.tipo,x.descricao].join(' ').toLowerCase().includes(q)));
+  const o=$('#ord').value,n=(a,d)=>a??d;
+  L.sort(o==='desc'?(a,b)=>n(b.desconto,-1)-n(a.desconto,-1):o==='mg'?(a,b)=>n(b.margem,-1e9)-n(a.margem,-1e9):o==='pmin'?(a,b)=>n(a.lance_min,1e12)-n(b.lance_min,1e12):o==='pmax'?(a,b)=>n(b.lance_min,0)-n(a.lance_min,0):(a,b)=>(a.data_fim||'9')<(b.data_fim||'9')?-1:1);
+  return L;
+}
+
+function render(){
+  const L=filtrar(),cd=L.filter(x=>x.desconto!=null);
+  const md=cd.length?Math.round(cd.reduce((s,x)=>s+x.desconto,0)/cd.length):0;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${L.length}</b><span>lotes</span></div><div class="kpi"><b>${md}%</b><span>desconto médio</span></div><div class="kpi"><b>${L.filter(x=>(x.margem??-1)>=20).length}</b><span>margem ≥ 20%</span></div><div class="kpi"><b>${L.filter(x=>x.ocupacao==='Desocupado').length}</b><span>desocupados</span></div><div class="kpi"><b>${L.filter(x=>{const d=dias(x.data_fim);return d!=null&&d<=7}).length}</b><span>encerram em 7 dias</span></div>`;
+  $('#list').innerHTML=L.length?L.slice(0,lim).map((x,i)=>{const d=dias(x.data_fim),p=x.desconto;return `<article class="card" tabindex="0" data-id="${esc(x.id)}">
+    <div class="meta">${esc(x.fonte_nome)} · ${esc(x.modalidade)}</div>
+    <h3>${esc(x.tipo)} · ${esc(x.bairro||'—')}, ${esc(x.cidade)}</h3>
+    <div class="meta">${x.area?Math.round(x.area)+' m²':'área n/i'}${x.quartos?` · ${x.quartos} qto(s)`:''}</div>
+    <div class="pr"><div><s>Avaliação ${brl(x.avaliacao)}</s><br><b>${brl(x.lance_min)}</b></div>${p>0?`<span class="off">−${Math.round(p)}%</span>`:''}</div>
+    <div class="meter"><i style="width:${Math.max(0,Math.min(100,p||0))}%"></i></div>
+    ${x.margem!=null?`<div class="mk"><span>Mercado ${brl(x.valor_mercado)}</span><b class="${x.margem>=0?'pos':'neg'}">Margem ${Math.round(x.margem)}%</b></div>`:''}
+    <div class="pills"><span class="pill ${x.ocupacao==='Ocupado'?'o':x.ocupacao==='Desocupado'?'d':''}">${esc(x.ocupacao)}</span>${(x.pagamentos||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div>
+    <div class="foot"><span>${esc(x.cidade)}</span><span class="${d!=null&&d<=7?'urg':''}">${x.data_fim?`Encerra ${dia(x.data_fim).toLocaleDateString('pt-BR')} (${d} d)`:'Data n/i'}</span></div></article>`}).join(''):'<div class="empty">Nenhum lote com esses filtros.</div>';
+  $('#mais').hidden=L.length<=lim;
+}
+
+function ficha(id){
+  const x=D.find(d=>d.id===id);if(!x)return;
+  const r=(a,b)=>b==null||b===''?'':`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const deb=x.debitos_vendedor===true?'Por conta do vendedor':x.debitos_vendedor===false?'Por conta do arrematante':'Não informado';
+  $('#dc').innerHTML=`<div class="dh"><div style="font-size:14px;opacity:.9">${esc(x.fonte_nome)} · ${esc(x.modalidade)}</div><h2>${esc(x.tipo)} — ${esc(x.bairro)}, ${esc(x.cidade)}</h2></div><div class="db"><table>
+   ${r('Endereço',esc(x.endereco))}${r('Área',x.area?Math.round(x.area)+' m²':null)}${r('Quartos',x.quartos)}
+   ${r('Avaliação',brl(x.avaliacao))}${r('Lance mínimo',brl(x.lance_min)+(x.desconto!=null?` (−${Math.round(x.desconto)}%)`:''))}
+   ${r('Ocupação',esc(x.ocupacao))}${r('Pagamento',(x.pagamentos||[]).map(esc).join(', '))}${r('Débitos anteriores',deb)}
+   ${r('Leiloeiro / vendedor',esc(x.leiloeiro))}${r('Processo',esc(x.processo))}${r('Encerramento',x.data_fim?dia(x.data_fim).toLocaleDateString('pt-BR'):null)}
+  </table>
+  ${x.margem!=null?`<h3 style="font-size:21px">Estudo de viabilidade</h3><table>
+   ${r('R$/m² do lance',x.area?brl(x.lance_min/x.area):null)}${r('R$/m² de mercado',brl(x.m2_mercado)+(x.mercado_ref?` <small>(${esc(x.mercado_ref)})</small>`:''))}
+   ${r('Valor de mercado estimado',brl(x.valor_mercado))}${r('<b>Custo total</b>','<b>'+brl(x.custo_total)+'</b>')}
+   ${r('<b>Ganho bruto na revenda</b>',`<b class="${x.margem>=0?'pos':'neg'}">${brl(x.valor_mercado-x.custo_total)} (${Math.round(x.margem)}%)</b>`)}</table>
+   <div style="font-size:13px;color:var(--mute)">Custo = lance + 5% comissão + 3% ITBI/registro + 8% reforma + R$ 15 mil de desocupação se não estiver desocupado. Sem IR, corretagem e custo do capital.</div>`
+   :'<div style="font-size:13px;color:var(--mute)">Sem referência de R$/m² para este bairro/cidade em config/mercado.csv — margem não calculada.</div>'}
+  ${x.ocupacao!=='Desocupado'?'<div class="alert">Ocupado ou sem informação: confira no edital e considere custo e prazo de desocupação.</div>':''}
+  <div class="acts">${url(x.link)?`<a class="p" href="${esc(url(x.link))}" target="_blank" rel="noopener">Ver no site</a>`:''}${url(x.edital_url)?`<a href="${esc(url(x.edital_url))}" target="_blank" rel="noopener">Edital</a>`:''}<button type="button" id="fx">Fechar</button></div></div>`;
+  $('#fx').onclick=()=>$('#dlg').close();$('#dlg').showModal();
+}
+
+$('#lf').addEventListener('submit',e=>{e.preventDefault();entrar($('#pw').value,$('#lembrar').checked)});
+$('#f').addEventListener('input',()=>{lim=60;render()});
+$('#mais').onclick=()=>{lim+=60;render()};
+$('#src').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);b.setAttribute('aria-pressed',on.has(id));render()});
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)ficha(c.dataset.id)});
+$('#list').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&e.key==='Enter')ficha(c.dataset.id)});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+$('#limpar').onclick=()=>{$('#f').reset();document.querySelectorAll('.chip').forEach(b=>{b.setAttribute('aria-pressed','true');on.add(b.dataset.id)});render()};
+$('#sair').onclick=()=>{store.del('radar_pw');location.reload()};
+if(innerWidth>700)$('#fd').open=true;
+const salvo=store.get('radar_pw');if(salvo)entrar(salvo,true);
+}
+</script>
+</body>
+</html>
