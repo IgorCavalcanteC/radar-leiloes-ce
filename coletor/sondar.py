@@ -34,7 +34,8 @@ def sondar(s, url):
     print(f"   {len(links)} links com pistas; padrões mais comuns:")
     for p, n in pads.most_common(12):
         print(f"     {n:3d}  {p}")
-    for h, txt in links[:25]:
+    links.sort(key=lambda x: -len(re.findall(r'\d', x[0])))
+    for h, txt in links[:15]:
         print(f"     - {h}  [{txt}]")
     txt = soup.get_text(" ", strip=True)
     print(f"   menções: CE/Ceará={len(re.findall(r'Cear[aá]|/CE\\b| - CE\\b', txt))} R$={txt.count('R$')} 'praça'={len(re.findall(r'pra[cç]a', txt, re.I))}")
