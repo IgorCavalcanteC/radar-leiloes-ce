@@ -17,6 +17,7 @@ from .rede import sessao
 RAIZ = Path(__file__).resolve().parent.parent
 DOCS, CACHE = RAIZ / "docs", RAIZ / ".cache" / "cache.json"
 FUSO = timezone(timedelta(hours=-3))
+VERSAO_CACHE = 2  # aumente quando mudar um leitor, para reler os lotes já vistos
 
 
 def _ler_json(p: Path, padrao):
@@ -33,6 +34,8 @@ def main() -> int:
         return 1
     cfg = yaml.safe_load((RAIZ / "config" / "fontes.yaml").read_text(encoding="utf-8"))
     cache = _ler_json(CACHE, {})
+    if cache.get("versao") != VERSAO_CACHE:  # leitores mudaram: relê tudo
+        cache = {"versao": VERSAO_CACHE}
     anterior = []
     if (DOCS / "dados.enc").exists():
         try:
