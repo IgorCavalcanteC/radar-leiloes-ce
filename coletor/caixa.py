@@ -102,7 +102,15 @@ def detalhe(s, id_: str) -> dict:
 
 def coletar(s, uf: str = "CE", cache: dict | None = None, max_detalhes: int = 150) -> list[dict]:
     cache = cache if cache is not None else {}
-    bruto = get(s, URL_CSV.format(uf=uf), headers={"Referer": "https://venda-imoveis.caixa.gov.br/"}).content
+    try:  # visita a página de download antes, para receber os cookies do site
+        get(s, "https://venda-imoveis.caixa.gov.br/sistema/download-lista.asp")
+    except Exception as e:  # noqa: BLE001
+        print(f"   aviso: página inicial da Caixa falhou: {e}")
+    resp = get(s, URL_CSV.format(uf=uf), headers={"Referer": "https://venda-imoveis.caixa.gov.br/sistema/download-lista.asp"})
+    bruto = resp.content
+    if b"link de acesso" not in bruto.lower() and "link de acesso" not in chave(bruto.decode("latin-1", "ignore")):
+        print(f"   Caixa respondeu {resp.status_code} {resp.headers.get('content-type')} {len(bruto)} bytes:")
+        print("   " + bruto[:600].decode("latin-1", "ignore").replace("\n", " "))
     lotes, novos = [], 0
     for r in ler_csv(bruto):
         area, q = _desc(r["desc"])
