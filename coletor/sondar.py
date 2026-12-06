@@ -59,7 +59,25 @@ def lote(s, url):
     print("   pdfs:", pdfs[:5])
 
 
+def html(s, url):
+    """Procura datas e valores no HTML bruto (inclui scripts)."""
+    print(f"\n=== HTML {url}")
+    h = get(s, url, pausa=0.5).text
+    vistos = set()
+    for m in re.finditer(r"\d{2}/\d{2}/\d{2,4}[^<\"]{0,40}|20\d{2}-\d{2}-\d{2}[T ][\d:]{5}", h):
+        k = h[max(0, m.start() - 160):m.end() + 60].replace("\n", " ")
+        if k[:80] in vistos:
+            continue
+        vistos.add(k[:80])
+        print("   …", re.sub(r"\s+", " ", k))
+        if len(vistos) > 14:
+            break
+
+
 if __name__ == "__main__":
     s = sessao()
     for u in sys.argv[1:]:
-        (lote if u.startswith("lote:") else sondar)(s, u.removeprefix("lote:"))
+        if u.startswith("html:"):
+            html(s, u[5:])
+        else:
+            (lote if u.startswith("lote:") else sondar)(s, u.removeprefix("lote:"))
