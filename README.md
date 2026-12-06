@@ -5,8 +5,13 @@ Agregador de leilões de imóveis do Ceará. Um robô (GitHub Actions, executado
 ## Fontes
 | Fonte | Como coleta | Situação |
 |---|---|---|
-| Caixa (CE) | Lista oficial em CSV + página de detalhe (pagamento, ocupação, débitos, edital) | pronto |
-| Leiloeiros JUCEC e judiciais (TJCE, TRF5, TRT7) | Robô genérico por site (`config/fontes.yaml`), extração por IA ou regex, lê o PDF do edital | incluir os sites |
+| Portal Zuk (CE) | Leitor próprio: praças, lance, ocupação, pagamento, débitos | ativo |
+| Mega Leilões (CE) | Leitor próprio: praças, lance, avaliação, ocupação, comitente | ativo |
+| Leiloeiros locais (Francisco Freitas, Maria Fixer) | Listagem por JavaScript — precisa de leitor | pendente |
+| Caixa (CE) | CSV oficial + detalhe — bloqueado no GitHub (CAPTCHA) | desativado |
+| Outros sites | Robô genérico (`config/fontes.yaml`), IA ou regex + PDF do edital | sob demanda |
+
+Diagnóstico de um site novo: **Actions → Sondar sites → Run workflow** com as URLs.
 
 ## Configuração (uma vez)
 1. **Settings → Secrets and variables → Actions → New repository secret**
@@ -15,7 +20,7 @@ Agregador de leilões de imóveis do Ceará. Um robô (GitHub Actions, executado
 2. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, pasta `/docs`
 3. **Actions → Coleta de leilões → Run workflow** para a primeira coleta
 
-## Coletor no PC da Apex (obrigatório)
+## Coletor no PC da Apex (opcional — só para reativar a Caixa)
 A Caixa bloqueia os servidores do GitHub (CAPTCHA Radware), então a coleta roda num computador do escritório que fica ligado.
 
 1. No PC (Windows): instalar **Git for Windows** e **Python 3.12** (marcar "Add python.exe to PATH").
