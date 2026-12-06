@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 
 from .modelo import Lote, brl, chave, ocupacao_do_texto, tipo_imovel
 from .rede import get
+from .sites import PARSERS
 
 PADRAO_LINK = re.compile(r"(lote|imovel|imoveis|leilao/\d|item|bem)[^#]*\d", re.I)
 TTL_OK, TTL_NAO = 20 * 3600, 7 * 86400  # relê lotes válidos 1x/dia; descartados 1x/semana
@@ -113,6 +114,8 @@ def _links(s, site: dict) -> list[str]:
                 break
             for a in soup.find_all("a", href=True):
                 h = urljoin(u, a["href"]).split("#")[0]
+                if site.get("sem_query"):
+                    h = h.split("?")[0]
                 if urlparse(h).netloc.endswith(host.replace("www.", "")) and rx.search(h) and h not in achados:
                     achados.append(h)
             if "{pagina}" not in url:
@@ -132,16 +135,40 @@ def coletar_site(s, site: dict, cache: dict) -> list[dict]:
             soup = BeautifulSoup(get(s, link).text, "html.parser")
         except Exception:
             continue
+        for t in soup(["script", "style", "noscript"]):
+            t.decompose()
         texto = soup.get_text("\n", strip=True)
-        edital = next((urljoin(link, a["href"]) for a in soup.find_all("a", href=True)
-                       if a["href"].lower().split("?")[0].endswith(".pdf") and "edital" in (a["href"] + a.get_text()).lower()), "")
+        edital = next((urljoin(link, a["href"].strip()) for a in soup.find_all("a", href=True)
+                       if ".pdf" in a["href"].lower() and "edital" in (a["href"] + a.get_text()).lower()), "")
+        if site.get("parser") in PARSERS:
+            try:
+                d = PARSERS[site["parser"]](link, soup, texto)
+            except Exception as e:  # noqa: BLE001
+                print(f"   leitor {site['parser']} falhou em {link}: {e}")
+                d = {}
+            if d.get("lance_minimo"):
+                L = _lote(site, link, d, edital)
+                cache[link] = {"t": time.time(), "v": L}
+                out.append(L)
+                if len(out) <= 3:
+                    print("   exemplo:", {k: L[k] for k in ("cidade", "bairro", "tipo", "area", "avaliacao", "lance_min", "modalidade", "data_fim", "ocupacao", "pagamentos", "debitos_vendedor")})
+            else:
+                cache[link] = {"t": time.time(), "v": None}
+            continue
         if edital:
             texto += "\n\nEDITAL:\n" + _pdf_texto(s, edital)
         d = _ia(texto) or _regex(texto)
         if not d.get("eh_imovel") or (d.get("uf") or "").upper() not in ("CE", "") or not d.get("lance_minimo"):
             cache[link] = {"t": time.time(), "v": None}
             continue
-        L = Lote(
+        L = _lote(site, link, d, edital)
+        cache[link] = {"t": time.time(), "v": L}
+        out.append(L)
+    return out
+
+
+def _lote(site: dict, link: str, d: dict, edital: str) -> dict:
+    return Lote(
             fonte=site["id"], fonte_nome=site["nome"], link=link,
             modalidade=d.get("modalidade") or site.get("modalidade_padrao", "Leilão"),
             tipo=d.get("tipo") or "Outro", cidade=d.get("cidade") or "", bairro=d.get("bairro") or "",
@@ -149,9 +176,6 @@ def coletar_site(s, site: dict, cache: dict) -> list[dict]:
             avaliacao=brl(d.get("avaliacao")), lance_min=brl(d.get("lance_minimo")),
             ocupacao=d.get("ocupacao") or "Não informado", pagamentos=d.get("pagamentos") or ["À vista"],
             debitos_vendedor=d.get("debitos_pelo_vendedor"), edital_url=edital,
-            data_fim=d.get("data_encerramento"), leiloeiro=site["nome"], processo=d.get("processo") or "",
+            data_fim=d.get("data_encerramento"), leiloeiro=(d.get("comitente") or site["nome"]), processo=d.get("processo") or "",
             descricao=(d.get("comitente") or "")[:200],
         ).finalizar()
-        cache[link] = {"t": time.time(), "v": L}
-        out.append(L)
-    return out

@@ -2,22 +2,39 @@
 # Para incluir um leiloeiro: copie um bloco, informe a URL da página que LISTA os imóveis
 # (filtrada para o Ceará quando o site permitir) e deixe ativo: true.
 # {pagina} na URL é trocado por 1, 2, 3... até "paginas".
-# regex_lote (opcional): padrão que identifica links de lote no site; sem ele o robô usa heurística.
+# regex_lote: padrão que identifica links de lote. parser: leitor específico (zuk, mega); sem ele usa IA/regex.
 
 caixa:
   ativo: false   # a Caixa bloqueia os servidores do GitHub (CAPTCHA). Reativar com proxy residencial ou executor local.
   ufs: [CE]
-  max_detalhes_por_rodada: 150   # páginas de detalhe novas por rodada (as já lidas ficam em cache 3 dias)
+  max_detalhes_por_rodada: 150
 
 leiloeiros:
-  # Judiciais (TJCE, TRF5, TRT7) acontecem nos sites dos leiloeiros credenciados.
-  # Listas oficiais de credenciados: TJCE (www.tjce.jus.br/leiloes) e TRT7 (trt7.jus.br, "leiloeiros credenciados").
-  - id: exemplo-leiloeiro
-    nome: "Leiloeiro exemplo (JUCEC 000)"
-    ativo: false
-    modalidade_padrao: "Judicial – 1ª praça"
+  # Portais nacionais com lotes no CE (bancos: Santander, Itaú, Bradesco, C6 etc. + judiciais)
+  - id: zuk
+    nome: "Portal Zuk"
+    parser: zuk
     listagens:
-      - "https://www.SITE-DO-LEILOEIRO.com.br/imoveis?estado=CE&page={pagina}"
-    paginas: 3
-    max_lotes: 60
-    regex_lote: "/lote/\\d+"
+      - "https://www.portalzuk.com.br/leilao-de-imoveis/u/todos-imoveis/ce"
+    regex_lote: "/imovel/ce/"
+    max_lotes: 300
+
+  - id: mega
+    nome: "Mega Leilões"
+    parser: mega
+    sem_query: true
+    listagens:
+      - "https://www.megaleiloes.com.br/imoveis/ce?pagina={pagina}"
+    paginas: 8
+    regex_lote: "/imoveis/[^/]+/ce/[^/]+/.+-x\\d+$"
+    max_lotes: 300
+
+  # Leiloeiros locais credenciados (TRT7/TJCE): listagem carregada por JavaScript, ainda sem leitor.
+  - id: francisco-freitas
+    nome: "Francisco Freitas Leilões (JUCEC)"
+    ativo: false
+    listagens: ["https://www.franciscofreitasleiloes.com.br/leilao/index/imoveis"]
+  - id: maria-fixer
+    nome: "Maria Fixer Leilões (JUCEC)"
+    ativo: false
+    listagens: ["https://www.mariafixerleiloes.com.br/leilao/index/imoveis"]
