@@ -1,0 +1,13 @@
+{
+ "gerado": "2026-12-06T00:08-03:00",
+ "fontes": [
+  {
+   "id": "caixa",
+   "nome": "Caixa (CE)",
+   "ok": false,
+   "qtd": 0,
+   "erro": "Cabeçalho da lista Caixa não encontrado (layout mudou ou bloqueio).",
+   "quando": "2026-12-06T00:08-03:00"
+  }
+ ]
+}
