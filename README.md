@@ -1,6 +1,6 @@
 # Radar de Leilões CE
 
-Agregador de leilões de imóveis do Ceará. Um robô no GitHub Actions coleta as fontes a cada 4 h, calcula desconto e margem sobre o mercado, criptografa tudo com a sua senha e publica no GitHub Pages.
+Agregador de leilões de imóveis do Ceará. Um robô (GitHub Actions, executado num PC da Apex) coleta as fontes a cada 4 h, calcula desconto e margem sobre o mercado, criptografa tudo com a sua senha e publica no GitHub Pages.
 
 ## Fontes
 | Fonte | Como coleta | Situação |
@@ -15,6 +15,17 @@ Agregador de leilões de imóveis do Ceará. Um robô no GitHub Actions coleta a
 2. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, pasta `/docs`
 3. **Actions → Coleta de leilões → Run workflow** para a primeira coleta
 
+## Coletor no PC da Apex (obrigatório)
+A Caixa bloqueia os servidores do GitHub (CAPTCHA Radware), então a coleta roda num computador do escritório que fica ligado.
+
+1. No PC (Windows): instalar **Git for Windows** e **Python 3.12** (marcar "Add python.exe to PATH").
+2. No GitHub: **Settings → Actions → Runners → New self-hosted runner → Windows**. Abrir o PowerShell **como administrador** e rodar os comandos que a página mostra, um a um, dentro de `C:\actions-runner`.
+3. No `config.cmd`: nome do runner = `apex-radar`; quando pedir *labels* adicionais, digitar `radar`; em *run as service*, responder **Y**.
+4. Configurar o Windows para **não suspender** (Energia → Suspender: Nunca).
+5. Segurança (repo público): **Settings → Actions → General → Fork pull request workflows from outside collaborators → Require approval for all outside collaborators**. Nunca aprovar execução de PR de terceiros.
+
+Se o PC estiver desligado, a coleta fica na fila e roda quando ele voltar (até 24 h).
+
 ## Manutenção
 - **Novo leiloeiro**: adicionar bloco em `config/fontes.yaml` com a URL da listagem.
 - **Valor de mercado**: preencher `config/mercado.csv` (`cidade;bairro;tipo;rs_m2;fonte;data`). Sem linha para o bairro/cidade, a margem não é calculada.
@@ -22,5 +33,5 @@ Agregador de leilões de imóveis do Ceará. Um robô no GitHub Actions coleta a
 - Testes: `pip install -r requirements.txt pytest && python -m pytest -q`
 
 ## Limites conhecidos
-- O site da Caixa tem proteção anti-robô; se bloquear os servidores do GitHub, a rodada mantém os dados anteriores e marca a fonte como "falhou".
+- Se alguma fonte bloquear ou sair do ar, a rodada mantém os dados anteriores e marca a fonte como "falhou".
 - Ocupação e débitos vêm do texto publicado; sempre confira o edital antes de dar lance.
