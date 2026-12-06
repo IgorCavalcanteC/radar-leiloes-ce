@@ -50,8 +50,11 @@ def lote(s, url):
         t.decompose()
     txt = soup.get_text("\n", strip=True)
     print("   regex:", leiloeiros._regex(txt))
-    i = max(0, txt.find("R$") - 1500)
-    print("   trecho:", re.sub(r"\s+", " ", txt[i:i + 3000]))
+    t1 = re.sub(r"\s+", " ", txt)
+    t1 = re.sub(r"(Lote \d+ ){3,}", "[lista de lotes] ", t1)
+    for k in ("Valor inicial", "1º Leil", "2º Leil", "1ª Pra", "valia", "cupad", "pagamento", "Encerra", "Comitente", "Processo"):
+        for m in list(re.finditer(re.escape(k), t1))[:2]:
+            print(f"   [{k}] …{t1[max(0, m.start() - 150):m.start() + 350]}…")
     pdfs = [a["href"] for a in soup.find_all("a", href=True) if ".pdf" in a["href"].lower()]
     print("   pdfs:", pdfs[:5])
 
