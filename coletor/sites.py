@@ -54,7 +54,9 @@ def zuk(url: str, soup, texto: str) -> dict:
               re.findall(r"\d[ºª°] Leil[ãa]o (\d{2})/(\d{2})/(\d{2,4}) às \S+ (?:\d+ )?" + RS, corpo)]
     fim, lance, n = _praca_vigente(pracas)
     if lance is None:
-        m = re.search(r"(?:Lance m[ií]nimo|Valor(?: de venda)?)\s*:?\s*" + RS, corpo)
+        m = (re.search(r"Em leil[ãa]o pelo valor de " + RS, corpo)
+             or re.search(r"Lance (?:inicial|m[ií]nimo):?[^R]{0,60}" + RS, corpo)
+             or re.search(r"(?:Valor de venda|Valor)\s*:?\s*" + RS, corpo))
         lance = brl(m.group(1)) if m else None
         m = re.search(r"Encerra em (\d{2})/(\d{2})/(\d{2,4})", corpo)
         fim = _data(m.group(1), m.group(3), m.group(2)) if m else None
@@ -65,8 +67,9 @@ def zuk(url: str, soup, texto: str) -> dict:
     desc = corpo[corpo.find("Descrição do imóvel"):][:700] if "Descrição do imóvel" in corpo else corpo[:700]
     proc = re.search(r"\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}", corpo)
     judicial = bool(proc) or "leilão judicial" in corpo[:3000].lower()
+    unico = bool(re.search(r"Em leil[ãa]o pelo valor de|Lance inicial", corpo))
     mod = (f"Judicial – {n}ª praça" if judicial and n else "Judicial") if judicial else (
-        f"Extrajudicial – {n}º leilão" if n else "Venda direta / proposta")
+        f"Extrajudicial – {n}º leilão" if n else "Extrajudicial – leilão único" if unico else "Venda direta / proposta")
     pg = corpo[corpo.find("Formas de pagamento"):][:600] if "Formas de pagamento" in corpo else ""
     deb = None
     if re.search(r"ser[ãa]o quitados pelo (banco|vendedor|comitente)", corpo, re.I):
