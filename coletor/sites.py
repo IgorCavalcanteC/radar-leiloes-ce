@@ -108,15 +108,21 @@ def mega(url: str, soup, texto: str) -> dict:
     cidade = partes[-1] if partes else ""
     bairro = partes[-2] if len(partes) >= 2 else ""
     endereco = ", ".join(partes[:-2]) if len(partes) > 2 else ""
-    datas = re.findall(r"(\d{2})/(\d{2})/(\d{4}) às \d{2}:\d{2}", cab)
-    valores = re.findall(r"\d[ªº°] (?:Pra[çc]a|Leil[ãa]o)[^R]{0,40}" + RS, cab)
-    pracas = [(_data(d, a, mm), brl(v)) for (d, mm, a), v in zip(datas, valores)] if valores else []
+    # praças: primeiro grupo de <div class="instance"> da página (o lote em exibição)
+    pracas = []
+    primeiro = soup.select_one("div.instance")
+    grupo = primeiro.parent.find_all("div", class_="instance", recursive=False) if primeiro else []
+    for inst in grupo:
+        it = inst.get_text(" ", strip=True)
+        md = re.search(r"Data:\s*(\d{2})/(\d{2})/(\d{4})", it)
+        mv = re.search(RS, it)
+        if md:
+            pracas.append((_data(md.group(1), md.group(3), md.group(2)), brl(mv.group(1)) if mv else lance))
     fim, lance2, n = _praca_vigente(pracas)
     if lance2:
         lance = lance2
-    elif datas:
-        fim = next((_data(d, a, mm) for d, mm, a in datas if _data(d, a, mm) >= date.today().isoformat()),
-                   _data(datas[-1][0], datas[-1][2], datas[-1][1]))
+    if len(pracas) < 2:
+        n = None
     proc = re.search(r"\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}", cab + desc[:600])
     mod = "Judicial" if natureza.startswith("judicial") else ("Venda direta" if "direta" in natureza else "Extrajudicial")
     if n:
