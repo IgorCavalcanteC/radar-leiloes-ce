@@ -5,7 +5,7 @@
 # regex_lote (opcional): padrão que identifica links de lote no site; sem ele o robô usa heurística.
 
 caixa:
-  ativo: true
+  ativo: false   # a Caixa bloqueia os servidores do GitHub (CAPTCHA). Reativar com proxy residencial ou executor local.
   ufs: [CE]
   max_detalhes_por_rodada: 150   # páginas de detalhe novas por rodada (as já lidas ficam em cache 3 dias)
 
