@@ -16,6 +16,8 @@ leiloeiros:
     parser: zuk
     listagens:
       - "https://www.portalzuk.com.br/leilao-de-imoveis/u/todos-imoveis/ce"
+      - "https://www.portalzuk.com.br/leilao-de-imoveis/c/todos-imoveis/ce/regiao/fortaleza"
+      - "https://www.portalzuk.com.br/leilao-de-imoveis/u/todos-imoveis/ce?order=lancamento"
     regex_lote: "/imovel/ce/"
     max_lotes: 300
 
@@ -24,8 +26,15 @@ leiloeiros:
     parser: mega
     sem_query: true
     listagens:
-      - "https://www.megaleiloes.com.br/imoveis/ce?pagina={pagina}"
-    paginas: 8
+      # a paginação é por JavaScript; ordenações e categorias diferentes ampliam a cobertura
+      - "https://www.megaleiloes.com.br/imoveis/ce"
+      - "https://www.megaleiloes.com.br/imoveis/ce?ordem=menor_preco"
+      - "https://www.megaleiloes.com.br/imoveis/ce?ordem=maior_preco"
+      - "https://www.megaleiloes.com.br/imoveis/casas/ce"
+      - "https://www.megaleiloes.com.br/imoveis/apartamentos/ce"
+      - "https://www.megaleiloes.com.br/imoveis/terrenos-e-lotes/ce"
+      - "https://www.megaleiloes.com.br/imoveis/imoveis-comerciais/ce"
+      - "https://www.megaleiloes.com.br/imoveis/imoveis-rurais/ce"
     regex_lote: "/imoveis/[^/]+/ce/[^/]+/.+-x\\d+$"
     max_lotes: 300
 

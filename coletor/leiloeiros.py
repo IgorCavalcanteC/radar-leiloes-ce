@@ -146,7 +146,7 @@ def coletar_site(s, site: dict, cache: dict) -> list[dict]:
             except Exception as e:  # noqa: BLE001
                 print(f"   leitor {site['parser']} falhou em {link}: {e}")
                 d = {}
-            if d.get("lance_minimo"):
+            if d.get("lance_minimo") and d.get("uf") == "CE" and d.get("cidade"):
                 L = _lote(site, link, d, edital)
                 cache[link] = {"t": time.time(), "v": L}
                 out.append(L)
@@ -154,6 +154,7 @@ def coletar_site(s, site: dict, cache: dict) -> list[dict]:
                     print("   exemplo:", {k: L[k] for k in ("cidade", "bairro", "tipo", "area", "avaliacao", "lance_min", "modalidade", "data_fim", "ocupacao", "pagamentos", "debitos_vendedor")})
             else:
                 cache[link] = {"t": time.time(), "v": None}
+                print(f"   descartado (sem lance/fora do CE): {link}")
             continue
         if edital:
             texto += "\n\nEDITAL:\n" + _pdf_texto(s, edital)

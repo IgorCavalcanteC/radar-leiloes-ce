@@ -73,7 +73,11 @@ def zuk(url: str, soup, texto: str) -> dict:
         deb = True
     elif re.search(r"d[ée]bitos?.{0,80}(por conta|responsabilidade) do (arrematante|comprador|adquirente)", corpo, re.I):
         deb = False
-    area = re.search(r"Metragem privativa ([\d.,]+)\s*m", corpo) or re.search(r"Metragem total ([\d.,]+)\s*m", corpo)
+    area = None
+    for rot in ("privativa", "construída", "útil", "total", "do terreno", "terreno"):
+        area = re.search(r"Metragem " + rot + r" ([\d.,]+)\s*m", corpo)
+        if area:
+            break
     q = re.search(r"Dormit[óo]rios? (\d+)|(\d+) dormit", corpo, re.I)
     return {
         "eh_imovel": True, "uf": "CE",
@@ -138,7 +142,7 @@ def mega(url: str, soup, texto: str) -> dict:
     elif re.search(r"d[ée]bitos?.{0,120}(por conta|responsabilidade) do (arrematante|comprador)", desc, re.I):
         deb = False
     return {
-        "eh_imovel": True, "uf": "CE", "cidade": cidade, "bairro": bairro, "endereco": endereco,
+        "eh_imovel": True, "uf": "CE" if loc else "", "cidade": cidade, "bairro": bairro, "endereco": endereco,
         "tipo": tipo_imovel(url.split("/")[-1][:60] + " " + seg),
         "area_m2": brl(area.group(1)) if area else None, "quartos": int(q.group(1)) if q else None,
         "avaliacao": (brl(aval.group(1)) or None) if aval else None, "lance_minimo": lance,
