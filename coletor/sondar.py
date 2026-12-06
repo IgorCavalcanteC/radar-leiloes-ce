@@ -41,7 +41,22 @@ def sondar(s, url):
     print(f"   menções: CE/Ceará={len(re.findall(r'Cear[aá]|/CE\\b| - CE\\b', txt))} R$={txt.count('R$')} 'praça'={len(re.findall(r'pra[cç]a', txt, re.I))}")
 
 
+def lote(s, url):
+    """Mostra o que o extrator por regex tira de uma página de lote."""
+    from . import leiloeiros
+    print(f"\n=== LOTE {url}")
+    soup = BeautifulSoup(get(s, url, pausa=0.5).text, "html.parser")
+    for t in soup(["script", "style", "noscript"]):
+        t.decompose()
+    txt = soup.get_text("\n", strip=True)
+    print("   regex:", leiloeiros._regex(txt))
+    i = max(0, txt.find("R$") - 1500)
+    print("   trecho:", re.sub(r"\s+", " ", txt[i:i + 3000]))
+    pdfs = [a["href"] for a in soup.find_all("a", href=True) if ".pdf" in a["href"].lower()]
+    print("   pdfs:", pdfs[:5])
+
+
 if __name__ == "__main__":
     s = sessao()
     for u in sys.argv[1:]:
-        sondar(s, u)
+        (lote if u.startswith("lote:") else sondar)(s, u.removeprefix("lote:"))
