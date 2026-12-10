@@ -1,19 +1,19 @@
 {
- "gerado": "2026-12-09T08:24-03:00",
+ "gerado": "2026-12-10T00:03-03:00",
  "fontes": [
   {
    "id": "zuk",
    "nome": "Portal Zuk",
    "ok": true,
-   "qtd": 16,
-   "quando": "2026-12-09T08:24-03:00"
+   "qtd": 17,
+   "quando": "2026-12-10T00:03-03:00"
   },
   {
    "id": "mega",
    "nome": "Mega Leilões",
    "ok": true,
    "qtd": 18,
-   "quando": "2026-12-09T08:25-03:00"
+   "quando": "2026-12-10T00:03-03:00"
   }
  ]
 }
